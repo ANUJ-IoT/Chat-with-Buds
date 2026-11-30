@@ -13,6 +13,7 @@ export async function validateUser({ name, password }) {
   const data = await fetch(`${Base}/authentication/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body: JSON.stringify({ name, password }),
   }).then((r) => r.json());
   return data;
@@ -55,5 +56,23 @@ export async function sendMessages({ conversation_id, sender_id, content }) {
     }),
   });
 
+  return data.json();
+}
+
+export async function deleteMessages(conversation_id) {
+  const data = await fetch(`${Base}/messages/`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ conversation_id }),
+  });
+  return data.json();
+}
+
+export async function deleteChat(conversation_id) {
+  const data = await fetch(`${Base}/conversations/`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ conversation_id }),
+  });
   return data.json();
 }

@@ -56,5 +56,20 @@ export default function handleMessages(pool) {
     }
   });
 
+  router.delete("/", async (req, res) => {
+    const { conversation_id } = req.body;
+
+    try {
+      await pool.query("DELETE FROM messages WHERE conversation_id = $1;", [
+        conversation_id,
+      ]);
+      return res.status(200).json({ message: "Deleted." });
+    } catch (error) {
+      return res
+        .status(500)
+        .json({ message: "Server side error." + error.message });
+    }
+  });
+
   return router;
 }

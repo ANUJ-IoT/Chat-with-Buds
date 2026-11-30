@@ -1,5 +1,8 @@
 import express from "express";
 import cors from "cors";
+import session from "express-session";
+import { RedisStore } from "connect-redis";
+import { createClient } from "redis";
 import { rateLimit } from "express-rate-limit";
 import pool from "./config/db.js";
 import validateUser from "./routes/userRoutes.js";
@@ -9,7 +12,15 @@ import handleMessages from "./routes/messages.js";
 
 const app = express();
 
-//TODO: Implement : user's data storage(statefull or stateless)
+const redisClient = createClient({
+  url: process.env.REDIS_URL || "redis://localhost:6379",
+});
+
+redisClient.on("error", (error) => {
+  console.error("Redis error:", error);
+});
+
+await redisClient.connect();
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -34,9 +45,32 @@ app.use(limiter);
 // }
 
 // test_connection();
-
-app.use(cors());
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  }),
+);
 app.use(express.json());
+
+app.use(
+  session({
+    store: new RedisStore({
+      client: redisClient,
+      prefix: "chat:sess:",
+    }),
+    name: "chat.sid",
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    },
+  }),
+);
 
 app.use("/authentication", validateUser(pool));
 app.use("/users", handleUsers(pool));

@@ -10,12 +10,16 @@ import {
   Sun,
   Moon,
   Settings,
+  Trash,
+  Eraser,
 } from "lucide-react";
 import { useAuth } from "../context/Context";
 import { useTheme } from "../context/ThemeContext";
 import { useNavigate } from "react-router-dom";
 import {
   createConversations,
+  deleteChat,
+  deleteMessages,
   getConversations,
   getMessages,
   searchUser,
@@ -25,9 +29,10 @@ import ContactCard from "../components/contactCard";
 import { dynaura } from "dynaura";
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { theme, setTheme } = useTheme();
   const [showMenu, setShowMenu] = useState(false);
+  const [chatMenuToggle, setChatMenuToggle] = useState(false);
   const [selected, setSelected] = useState(null);
   const [contacts, setContacts] = useState([]);
   const [messages, setMessages] = useState([]);
@@ -41,22 +46,52 @@ export default function Dashboard() {
     setShowMenu(!showMenu);
   };
 
+  const toggleChatMenu = () => {
+    setChatMenuToggle(!chatMenuToggle);
+  };
+
   const toggletheme = () => {
     setTheme(theme === "light" ? "dark" : "light");
   };
 
-  const logout = () => {
-    dynaura.success({
-      title: "Loggin Out.",
-      description: "Hope to see you soon...",
-    });
-    setTimeout(() => {
-      navigate("/");
-    }, 1200);
+  const logout = async () => {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/authentication/logout`,
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Logout failed.");
+      }
+
+      dynaura.success({
+        title: "Logging Out.",
+        description: "Hope to see you soon...",
+      });
+
+      setTimeout(() => {
+        navigate("/");
+      }, 1200);
+    } catch (error) {
+      console.error("Logout error:", error);
+      dynaura.error({
+        title: "Logout failed.",
+        description: "Please try again.",
+      });
+    }
   };
 
   useEffect(() => {
-    if (!user) navigate("/");
+    if (loading) return;
+
+    if (!user) {
+      navigate("/");
+      return;
+    }
 
     async function fetchConversations() {
       const response = await getConversations(user.id);
@@ -64,7 +99,7 @@ export default function Dashboard() {
     }
 
     fetchConversations();
-  }, [user, navigate]);
+  }, [user, navigate, loading]);
 
   useEffect(() => {
     if (!selected) return;
@@ -147,6 +182,34 @@ export default function Dashboard() {
     setSearchResults([]);
   }
 
+  const clearMessages = async () => {
+    const response = await deleteMessages(selected);
+
+    if (messages.length === 0) {
+      dynaura.error({
+        title: "Got nothing to delete.",
+        description: "Instead of deleting, How about starting..",
+      });
+      return;
+    }
+
+    if (response.message === "Deleted.") {
+      setMessages([]);
+    }
+  };
+
+  const clearContacts = async () => {
+    const response = await deleteChat(selected);
+
+    if (response.message === "Successfull.") {
+      setContacts((prevContacts) =>
+        prevContacts.filter((contact) => contact.id !== selected),
+      );
+      setSelected(null);
+      setChatMenuToggle(!chatMenuToggle);
+    }
+  };
+
   return (
     <>
       <div
@@ -197,7 +260,7 @@ export default function Dashboard() {
 
               <div ref={searchRef} className="relative">
                 <form
-                  className="flex items-center gap-5 shrink-0 rounded-2xl border border-black"
+                  className="flex items-center gap-5 shrink-0 rounded-md border border-black"
                   onSubmit={handleSearch}
                 >
                   <Search className="size-6 ml-3" />
@@ -253,7 +316,26 @@ export default function Dashboard() {
           // **THIS IS THE CHAT SECTION
         */}
 
-        <div className="flex-1 min-w-0 h-screen max-sm:hidden">
+        <div className="relative flex-1 min-w-0 h-screen max-sm:hidden">
+          {chatMenuToggle && (
+            <div className="absolute rounded-md top-[8%] left-[47%] bg-gray-800 text-white">
+              <ol className="flex flex-col">
+                <button
+                  className="cursor-pointer hover:bg-gray-500 hover:text-black p-3 rounded-md flex justify-between"
+                  onClick={clearMessages}
+                >
+                  <li>Delete Chat</li>
+                  <Eraser className="mx-2" />
+                </button>
+                <button
+                  className="cursor-pointer hover:bg-gray-500 hover:text-black p-3 rounded-md flex justify-between"
+                  onClick={clearContacts}
+                >
+                  <li>Delete Contact</li> <Trash className="mx-2" />
+                </button>
+              </ol>
+            </div>
+          )}
           {!selected ? (
             <div className="flex items-center justify-center h-screen ">
               <p className="p-5 bg-BackColor font-extrabold text-3xl shadow-2xl shadow-emerald-600 rounded-2xl">
@@ -261,7 +343,7 @@ export default function Dashboard() {
               </p>
             </div>
           ) : (
-            <div className=" w-full p-5 rounded-lg h-full flex flex-wrap justify-between items-center flex-col">
+            <div className="w-full p-5 rounded-lg h-full flex flex-wrap justify-between items-center flex-col">
               {/* The profile details */}
               <header className="w-full flex justify-center flex-wrap">
                 {/* User Name and Status Section */}
@@ -279,7 +361,10 @@ export default function Dashboard() {
                       </p>
                       <p className="text-sm">Online</p>
                     </div>
-                    <button className="p-2 rounded-2xl cursor-pointer hover:bg-mauve-500">
+                    <button
+                      className="p-2 rounded-2xl cursor-pointer hover:bg-mauve-500"
+                      onClick={toggleChatMenu}
+                    >
                       <EllipsisVertical />
                     </button>
                   </div>

@@ -114,5 +114,17 @@ export default function handleConversations(pool) {
       connection?.release();
     }
   });
+
+  router.delete("/", async (req, res) => {
+    const { conversation_id } = req.body;
+    try {
+      await pool.query("DELETE FROM conversations WHERE id = $1;", [
+        conversation_id,
+      ]);
+      return res.status(200).json({ message: "Successfull." });
+    } catch (error) {
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
   return router;
 }
