@@ -98,10 +98,8 @@ export default function validateUser(pool) {
         });
       });
 
-      // Store the user's ID in the session
       req.session.userId = result.rows[0].id;
 
-      // Save the session to Redis
       await new Promise((resolve, reject) => {
         req.session.save((error) => {
           if (error) reject(error);
