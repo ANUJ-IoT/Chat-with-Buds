@@ -77,7 +77,6 @@ export default function Dashboard() {
         navigate("/");
       }, 1200);
     } catch (error) {
-      console.error("Logout error:", error);
       dynaura.error({
         title: "Logout failed.",
         description: "Please try again.",
