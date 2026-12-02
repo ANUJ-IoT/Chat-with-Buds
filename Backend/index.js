@@ -12,6 +12,8 @@ import handleMessages from "./routes/messages.js";
 
 const app = express();
 
+app.set("trust proxy", 1);
+
 const redisClient = createClient({
   url: process.env.REDIS_URL || "redis://localhost:6379",
 });
