@@ -3,8 +3,8 @@ import express from "express";
 export default function handleConversations(pool) {
   const router = express.Router();
 
-  router.get("/", async (req, res) => {
-    const user_id = req.session.userId;
+  router.get("/:user_id", async (req, res) => {
+    const { user_id } = req.params;
 
     try {
       const result = await pool.query(
@@ -58,21 +58,7 @@ export default function handleConversations(pool) {
   router.post("/", async (req, res) => {
     let connection;
     try {
-      const { participant_id } = req.body;
-      const created_by = req.session.userId;
-
-      if (!participant_id) {
-        return res.status(400).json({
-          message: "Participant ID is required.",
-        });
-      }
-
-      if (String(participant_id) === String(created_by)) {
-        return res.status(400).json({
-          message: "You cannot create a conversation with yourself.",
-        });
-      }
-
+      const { participant_id, created_by } = req.body;
       connection = await pool.connect();
       await connection.query("BEGIN");
 
@@ -131,26 +117,13 @@ export default function handleConversations(pool) {
 
   router.delete("/", async (req, res) => {
     const { conversation_id } = req.body;
-
     try {
-      const result = await pool.query(
-        "DELETE FROM conversation_members WHERE conversation_id = $1 AND user_id = $2;",
-        [conversation_id, req.session.userId],
-      );
-
-      if (result.rowCount === 0) {
-        return res.status(404).json({
-          message: "Conversation not found or you are not a member.",
-        });
-      }
-
-      return res.status(200).json({
-        message: "Conversation deleted successfully.",
-      });
+      await pool.query("DELETE FROM conversations WHERE id = $1;", [
+        conversation_id,
+      ]);
+      return res.status(200).json({ message: "Successfull." });
     } catch (error) {
-      return res.status(500).json({
-        message: "Internal server error.",
-      });
+      return res.status(500).json({ message: "Internal server error" });
     }
   });
   return router;
