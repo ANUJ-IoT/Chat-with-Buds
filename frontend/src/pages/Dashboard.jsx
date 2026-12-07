@@ -54,36 +54,6 @@ export default function Dashboard() {
     setTheme(theme === "light" ? "dark" : "light");
   };
 
-  const logout = async () => {
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/authentication/logout`,
-        {
-          method: "POST",
-          credentials: "include",
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error("Logout failed.");
-      }
-
-      dynaura.success({
-        title: "Logging Out.",
-        description: "Hope to see you soon...",
-      });
-
-      setTimeout(() => {
-        navigate("/");
-      }, 1200);
-    } catch (error) {
-      dynaura.error({
-        title: "Logout failed.",
-        description: "Please try again.",
-      });
-    }
-  };
-
   useEffect(() => {
     if (loading) return;
 
@@ -124,12 +94,41 @@ export default function Dashboard() {
     };
   }, []);
 
+  const logout = async () => {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/authentication/logout`,
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Logout failed.");
+      }
+
+      dynaura.success({
+        title: "Logging Out.",
+        description: "Hope to see you soon...",
+      });
+
+      setTimeout(() => {
+        navigate("/");
+      }, 1200);
+    } catch (error) {
+      dynaura.error({
+        title: "Logout failed.",
+        description: "Please try again.",
+      });
+    }
+  };
+
   async function handleMessage(e) {
     e.preventDefault();
 
     const response = await sendMessages({
       conversation_id: selected,
-      sender_id: user.id,
       content: newMessage,
     });
 
@@ -200,7 +199,7 @@ export default function Dashboard() {
   const clearContacts = async () => {
     const response = await deleteChat(selected);
 
-    if (response.message === "Successfull.") {
+    if (response.message === "Conversation deleted successfully.") {
       setContacts((prevContacts) =>
         prevContacts.filter((contact) => contact.id !== selected),
       );

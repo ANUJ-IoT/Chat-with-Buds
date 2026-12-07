@@ -46,12 +46,10 @@ export default function Authentication() {
     } else {
       dynaura.success({
         title: "Registration Successfull.",
-        description: "Let's start a Chat to have some Chits...",
+        description: "You exist now! Prove it.",
       });
       setUser(response.data);
-      setTimeout(() => {
-        navigate("/dashboard");
-      }, 1200);
+      changeForms();
     }
   }
 

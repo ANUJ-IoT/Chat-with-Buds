@@ -19,39 +19,44 @@ export async function validateUser({ name, password }) {
   return data;
 }
 
-export async function searchUser({ username, user_id }) {
+export async function searchUser({ username }) {
   const data = await fetch(
-    `${Base}/users/search?username=${encodeURIComponent(username)}&user_id=${user_id}`,
+    `${Base}/users/search?username=${encodeURIComponent(username)}`,
+    { credentials: "include" },
   );
   return await data.json();
 }
 
-export async function createConversations({ participant_id, created_by }) {
+export async function createConversations({ participant_id }) {
   const data = await fetch(`${Base}/conversations/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ created_by, participant_id }),
+    credentials: "include",
+    body: JSON.stringify({ participant_id }),
   });
   return await data.json();
 }
 
-export async function getConversations(user_id) {
-  const data = await fetch(`${Base}/conversations/${user_id}`);
+export async function getConversations() {
+  const data = await fetch(`${Base}/conversations`, { credentials: "include" });
   return data.json();
 }
 
 export async function getMessages(conversation_id) {
-  const data = await fetch(`${Base}/messages/${conversation_id}`);
+  const data = await fetch(`${Base}/messages/${conversation_id}`, {
+    credentials: "include",
+  });
   return data.json();
 }
 
-export async function sendMessages({ conversation_id, sender_id, content }) {
+export async function sendMessages({ conversation_id, content }) {
   const data = await fetch(`${Base}/messages/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body: JSON.stringify({
       conversation_id,
-      sender_id,
+
       content,
     }),
   });
@@ -63,6 +68,7 @@ export async function deleteMessages(conversation_id) {
   const data = await fetch(`${Base}/messages/`, {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body: JSON.stringify({ conversation_id }),
   });
   return data.json();
@@ -72,6 +78,7 @@ export async function deleteChat(conversation_id) {
   const data = await fetch(`${Base}/conversations/`, {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body: JSON.stringify({ conversation_id }),
   });
   return data.json();
