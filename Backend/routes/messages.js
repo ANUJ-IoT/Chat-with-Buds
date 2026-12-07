@@ -37,7 +37,8 @@ export default function handleMessages(pool) {
 
   router.post("/", async (req, res) => {
     try {
-      const { conversation_id, content, sender_id } = req.body;
+      const { conversation_id, content } = req.body;
+      const sender_id = req.session.userId;
       const result = await pool.query(
         "INSERT INTO messages (conversation_id, sender_id, content) VALUES ($1, $2, $3) RETURNING id, conversation_id, sender_id, content, message_type, created_at;",
         [conversation_id, sender_id, content],
@@ -65,9 +66,7 @@ export default function handleMessages(pool) {
       ]);
       return res.status(200).json({ message: "Deleted." });
     } catch (error) {
-      return res
-        .status(500)
-        .json({ message: "Server side error." + error.message });
+      return res.status(500).json({ message: "Server side error." });
     }
   });
 

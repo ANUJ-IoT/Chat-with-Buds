@@ -3,8 +3,8 @@ import express from "express";
 export default function handleConversations(pool) {
   const router = express.Router();
 
-  router.get("/:user_id", async (req, res) => {
-    const { user_id } = req.params;
+  router.get("/", async (req, res) => {
+    const user_id = req.session.userId;
 
     try {
       const result = await pool.query(
@@ -58,7 +58,9 @@ export default function handleConversations(pool) {
   router.post("/", async (req, res) => {
     let connection;
     try {
-      const { participant_id, created_by } = req.body;
+      const { participant_id } = req.body;
+      const created_by = req.session.userId;
+
       connection = await pool.connect();
       await connection.query("BEGIN");
 
