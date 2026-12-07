@@ -7,6 +7,17 @@ export default function handleMessages(pool) {
     try {
       const { conversation_id } = req.params;
 
+      const membership = await pool.query(
+        "SELECT 1 FROM conversation_members WHERE conversation_id = $1 AND user_id = $2;",
+        [conversation_id, req.session.userId],
+      );
+
+      if (membership.rows.length === 0) {
+        return res.status(403).json({
+          message: "You are not a member of this conversation.",
+        });
+      }
+
       const result = await pool.query(
         `SELECT
           m.id,
@@ -37,7 +48,26 @@ export default function handleMessages(pool) {
 
   router.post("/", async (req, res) => {
     try {
-      const { conversation_id, content, sender_id } = req.body;
+      const { conversation_id, content } = req.body;
+      const sender_id = req.session.userId;
+
+      if (!content || !content.trim()) {
+        return res.status(400).json({
+          message: "Message content cannot be empty.",
+        });
+      }
+
+      const membership = await pool.query(
+        "SELECT 1 FROM conversation_members WHERE conversation_id = $1 AND user_id = $2;",
+        [conversation_id, sender_id],
+      );
+
+      if (membership.rows.length === 0) {
+        return res.status(403).json({
+          message: "You are not a member of this conversation.",
+        });
+      }
+
       const result = await pool.query(
         "INSERT INTO messages (conversation_id, sender_id, content) VALUES ($1, $2, $3) RETURNING id, conversation_id, sender_id, content, message_type, created_at;",
         [conversation_id, sender_id, content],
@@ -57,9 +87,20 @@ export default function handleMessages(pool) {
   });
 
   router.delete("/", async (req, res) => {
-    const { conversation_id } = req.body;
-
     try {
+      const { conversation_id } = req.body;
+
+      const membership = await pool.query(
+        "SELECT 1 FROM conversation_members WHERE conversation_id = $1 AND user_id = $2;",
+        [conversation_id, req.session.userId],
+      );
+
+      if (membership.rows.length === 0) {
+        return res.status(403).json({
+          message: "You are not a member of this conversation.",
+        });
+      }
+
       await pool.query("DELETE FROM messages WHERE conversation_id = $1;", [
         conversation_id,
       ]);

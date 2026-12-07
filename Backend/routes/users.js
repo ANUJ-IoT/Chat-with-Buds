@@ -4,11 +4,11 @@ export default function handleUsers(pool) {
   const router = express.Router();
 
   router.get("/search", async (req, res) => {
-    const { user_id, username } = req.query;
+    const { username } = req.query;
     try {
       const result = await pool.query(
         "SELECT id, username FROM users WHERE username ILIKE $1 AND id != $2 LIMIT 10;",
-        [`%${username}%`, user_id],
+        [`%${username}%`, req.session.userId],
       );
 
       return res

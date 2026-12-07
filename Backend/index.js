@@ -9,6 +9,7 @@ import validateUser from "./routes/userRoutes.js";
 import handleUsers from "./routes/users.js";
 import handleConversations from "./routes/conversations.js";
 import handleMessages from "./routes/messages.js";
+import requireAuth from "./middleware/requireAuth.js";
 
 const app = express();
 
@@ -75,8 +76,8 @@ app.use(
 );
 
 app.use("/authentication", validateUser(pool));
-app.use("/users", handleUsers(pool));
-app.use("/conversations", handleConversations(pool));
-app.use("/messages", handleMessages(pool));
+app.use("/users", requireAuth, handleUsers(pool));
+app.use("/conversations", requireAuth, handleConversations(pool));
+app.use("/messages", requireAuth, handleMessages(pool));
 
 export default app;
