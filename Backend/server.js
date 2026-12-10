@@ -13,6 +13,12 @@ const io = new Server(server, {
   },
 });
 
+console.log("Socket.IO server initialized.");
+
+io.engine.on("connection_error", (error) => {
+  console.error("Socket.IO connection error:", error);
+});
+
 app.set("io", io);
 
 const onlineUsers = new Map();
