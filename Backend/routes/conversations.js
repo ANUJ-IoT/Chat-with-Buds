@@ -28,7 +28,14 @@ export default function handleConversations(pool) {
             WHERE m.conversation_id = c.id
             ORDER BY m.created_at DESC
             LIMIT 1
-          ) AS last_message
+          ) AS last_message, 
+          (
+            SELECT m.created_at
+            FROM messages m
+            WHERE m.conversation_id = c.id
+            ORDER BY m.created_at DESC
+            LIMIT 1
+          ) AS last_message_at
         FROM conversations c
         JOIN conversation_members cm
           ON c.id = cm.conversation_id
@@ -98,6 +105,16 @@ export default function handleConversations(pool) {
         [conversation_id, created_by, "admin", participant_id, "member"],
       );
       await connection.query("COMMIT");
+
+      const io = req.app.get("io");
+
+      io.in(`user_${created_by}`).socketsJoin(
+        `conversation_${conversation_id}`,
+      );
+
+      io.in(`user_${participant_id}`).socketsJoin(
+        `conversation_${conversation_id}`,
+      );
 
       return res.status(201).json({
         message: "The conversation has been created.",

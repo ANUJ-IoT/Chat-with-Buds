@@ -11,8 +11,11 @@ export default function Authentication() {
   const navigate = useNavigate();
   const [form, setForm] = useState(true);
   const changeForms = () => setForm((prev) => !prev);
-
-  // Section related to signin form and login form data
+  {
+    /*
+     * *Section related to signin form and login form data
+     */
+  }
   const [loginUser, setLoginUser] = useState({ name: "", password: "" });
   const [signUpUser, setSignUpUser] = useState({
     name: "",
@@ -20,6 +23,11 @@ export default function Authentication() {
     password: "",
   });
 
+  {
+    /*
+     * *Sign Up form sections
+     */
+  }
   const handleSignInChange = (event) => {
     setSignUpUser({ ...signUpUser, [event.target.name]: event.target.value });
   };
@@ -49,11 +57,15 @@ export default function Authentication() {
         description: "You exist now! Prove it.",
       });
       setUser(response.data);
+      setSignUpUser({ name: "", email: "", password: "" });
       changeForms();
     }
   }
-
-  // Section related to the login form
+  {
+    /*
+     * *Login Form section
+     */
+  }
   const handleLoginChange = (event) => {
     setLoginUser({ ...loginUser, [event.target.name]: event.target.value });
   };
@@ -102,6 +114,7 @@ export default function Authentication() {
                     <input
                       type="text"
                       name="name"
+                      value={loginUser.name}
                       onChange={handleLoginChange}
                       className="border border-black p-2 rounded-sm w-100 outline-none"
                       placeholder="EnterYourEmail@gmail.com"
@@ -114,6 +127,7 @@ export default function Authentication() {
                     <input
                       type="password"
                       name="password"
+                      value={loginUser.password}
                       onChange={handleLoginChange}
                       className="border border-black p-2 rounded-sm w-100 outline-none"
                       placeholder="Enter your password"
@@ -133,7 +147,7 @@ export default function Authentication() {
                   onClick={changeForms}
                   className="cursor-pointer font-extrabold"
                 >
-                  Signup
+                  SignUp
                 </button>
               </span>
             </div>
@@ -153,6 +167,7 @@ export default function Authentication() {
                     <input
                       type="text"
                       name="name"
+                      value={signUpUser.name}
                       onChange={handleSignInChange}
                       className="border border-black p-2 rounded-sm w-100 outline-none"
                       placeholder="Enter your username"
@@ -165,6 +180,7 @@ export default function Authentication() {
                     <input
                       type="email"
                       name="email"
+                      value={signUpUser.email}
                       onChange={handleSignInChange}
                       className="border border-black p-2 rounded-sm w-100 outline-none"
                       placeholder="EnterYourEmail@gmail.com"
@@ -177,6 +193,7 @@ export default function Authentication() {
                     <input
                       type="password"
                       name="password"
+                      value={signUpUser.password}
                       onChange={handleSignInChange}
                       className="border border-black p-2 rounded-sm w-100 outline-none"
                       placeholder="Enter your password"

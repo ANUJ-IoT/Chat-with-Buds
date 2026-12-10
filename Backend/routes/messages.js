@@ -7,6 +7,17 @@ export default function handleMessages(pool) {
     try {
       const { conversation_id } = req.params;
 
+      const membership = await pool.query(
+        "SELECT 1 FROM conversation_members WHERE conversation_id = $1 AND user_id = $2",
+        [conversation_id, req.session.userId],
+      );
+
+      if (membership.rowCount === 0) {
+        return res.status(403).json({
+          message: "You are not a member of this conversation.",
+        });
+      }
+
       const result = await pool.query(
         `SELECT
           m.id,
@@ -39,10 +50,29 @@ export default function handleMessages(pool) {
     try {
       const { conversation_id, content } = req.body;
       const sender_id = req.session.userId;
+
+      const membership = await pool.query(
+        "SELECT 1 FROM conversation_members WHERE conversation_id = $1 AND user_id = $2",
+        [conversation_id, sender_id],
+      );
+
+      if (membership.rowCount === 0) {
+        return res.status(403).json({
+          message: "You are not a member of this conversation.",
+        });
+      }
       const result = await pool.query(
         "INSERT INTO messages (conversation_id, sender_id, content) VALUES ($1, $2, $3) RETURNING id, conversation_id, sender_id, content, message_type, created_at;",
         [conversation_id, sender_id, content],
       );
+
+      const io = req.app.get("io");
+
+      io.to(`conversation_${conversation_id}`).emit(
+        "receive_message",
+        result.rows[0],
+      );
+
       return res.status(201).json({
         message: "Message Sent Successfully.",
         data: result.rows[0],
@@ -61,6 +91,17 @@ export default function handleMessages(pool) {
     const { conversation_id } = req.body;
 
     try {
+      const membership = await pool.query(
+        "SELECT 1 FROM conversation_members WHERE conversation_id = $1 AND user_id = $2",
+        [conversation_id, req.session.userId],
+      );
+
+      if (membership.rowCount === 0) {
+        return res.status(403).json({
+          message: "You are not a member of this conversation.",
+        });
+      }
+
       await pool.query("DELETE FROM messages WHERE conversation_id = $1;", [
         conversation_id,
       ]);

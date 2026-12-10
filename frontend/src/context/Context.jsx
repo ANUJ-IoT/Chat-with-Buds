@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import socket from "../socket.js";
 
 const AuthProvider = createContext();
 
@@ -32,6 +33,18 @@ export function AuthContext({ children }) {
 
     checkSession();
   }, []);
+
+  useEffect(() => {
+    if (user) {
+      socket.connect();
+    } else {
+      socket.disconnect();
+    }
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [user]);
 
   return (
     <>

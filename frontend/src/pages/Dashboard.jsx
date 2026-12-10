@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import socket from "../socket.js";
 import BackImage from "../assets/ChatAppBack.png";
 import {
   Search,
@@ -36,11 +37,18 @@ export default function Dashboard() {
   const [selected, setSelected] = useState(null);
   const [contacts, setContacts] = useState([]);
   const [messages, setMessages] = useState([]);
+  const [onlineUsers, setOnlineUsers] = useState({});
   const searchRef = useRef(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [newMessage, setNewMessage] = useState("");
   const navigate = useNavigate();
+  const selectedParticipant = contacts.find(
+    (conversation) => String(conversation.id) === String(selected),
+  )?.participants[0];
+
+  const selectedParticipantStatus =
+    onlineUsers[String(selectedParticipant?.id)];
 
   const toggleMenu = () => {
     setShowMenu(!showMenu);
@@ -54,6 +62,11 @@ export default function Dashboard() {
     setTheme(theme === "light" ? "dark" : "light");
   };
 
+  {
+    /*
+     * *This is the first fetch of the conversations of the user
+     */
+  }
   useEffect(() => {
     if (loading) return;
 
@@ -70,6 +83,86 @@ export default function Dashboard() {
     fetchConversations();
   }, [user, navigate, loading]);
 
+  /*
+   * *Live listening the to the messages
+   */
+  useEffect(() => {
+    const handleReceiveMessage = (message) => {
+      // Update the conversation's last message, even if it isn't selected.
+      setContacts((prevContacts) => {
+        const updatedConversation = prevContacts.find(
+          (conversation) =>
+            String(conversation.id) === String(message.conversation_id),
+        );
+
+        if (!updatedConversation) return prevContacts;
+
+        const remaining = prevContacts.filter(
+          (conversation) =>
+            String(conversation.id) !== String(message.conversation_id),
+        );
+
+        return [
+          { ...updatedConversation, last_message: message.content },
+          ...remaining,
+        ];
+      });
+
+      // Add the message to the chat only if that chat is currently open.
+      if (String(message.conversation_id) === String(selected)) {
+        setMessages((prevMessages) => [...prevMessages, message]);
+      }
+    };
+
+    socket.on("receive_message", handleReceiveMessage);
+
+    return () => {
+      socket.off("receive_message", handleReceiveMessage);
+    };
+  }, [selected]);
+
+  /*
+   * *Live Status of the user
+   */
+  useEffect(() => {
+    const handlePresenceSnapshot = (presence) => {
+      const status = {};
+
+      presence.forEach((participant) => {
+        status[participant.userId] = participant.online;
+      });
+
+      setOnlineUsers(status);
+    };
+
+    socket.on("presence_snapshot", handlePresenceSnapshot);
+
+    return () => {
+      socket.off("presence_snapshot", handlePresenceSnapshot);
+    };
+  }, []);
+
+  /*
+   * *Backend triggers for change of the state
+   */
+  useEffect(() => {
+    const handleUserStatus = ({ userId, online }) => {
+      setOnlineUsers((prev) => ({
+        ...prev,
+        [userId]: online,
+      }));
+    };
+
+    socket.on("user_status", handleUserStatus);
+
+    return () => {
+      socket.off("user_status", handleUserStatus);
+    };
+  }, []);
+
+  /*
+   * *Section for the conversation that is selected which will render the messages
+   */
   useEffect(() => {
     if (!selected) return;
 
@@ -81,6 +174,9 @@ export default function Dashboard() {
     fetchMessages();
   }, [selected]);
 
+  /*
+   * *Section that removes the focus or the cursor when selected outside the target area
+   */
   useEffect(() => {
     function handleOutSideClick(event) {
       if (searchRef.current && !searchRef.current.contains(event.target)) {
@@ -124,6 +220,9 @@ export default function Dashboard() {
     }
   };
 
+  /*
+   * *Section that handle the message to be sent
+   */
   async function handleMessage(e) {
     e.preventDefault();
 
@@ -149,12 +248,12 @@ export default function Dashboard() {
         ];
       });
       setNewMessage("");
-
-      const updatedMessages = await getMessages(selected);
-      setMessages(updatedMessages.data);
     }
   }
 
+  /*
+   * *The user seacrch from the text box
+   */
   async function handleSearch(e) {
     e.preventDefault();
     const result = await searchUser({
@@ -165,6 +264,9 @@ export default function Dashboard() {
     if (result) setSearchResults(result.data);
   }
 
+  /*
+   * *When the searched user is selected a new conversation has been created
+   */
   async function handleSelectUser(person) {
     const response = await createConversations({
       participant_id: person.id,
@@ -180,6 +282,9 @@ export default function Dashboard() {
     setSearchResults([]);
   }
 
+  /*
+   * *Message to be deleted
+   */
   const clearMessages = async () => {
     const response = await deleteMessages(selected);
 
@@ -196,6 +301,9 @@ export default function Dashboard() {
     }
   };
 
+  /*
+   * *The contacts to be deleted
+   */
   const clearContacts = async () => {
     const response = await deleteChat(selected);
 
@@ -214,9 +322,9 @@ export default function Dashboard() {
         className="relative bg-cover bg-center bg-no-repeat h-screen font-mono flex flex-wrap items-center w-full overflow-hidden"
         style={{ backgroundImage: `url(${BackImage})` }}
       >
-        {/* 
-          // *This is the Menu box for additional settings
-        */}
+        {/*
+         //* *This is the Menu box for additional settings
+         */}
         {showMenu && (
           <div className="absolute bg-gray-800 text-white shadow-2xl shadow-teal-500 rounded-2xl top-15 left-6">
             <ol className="flex flex-col">
@@ -301,6 +409,7 @@ export default function Dashboard() {
                     <ContactCard
                       conversation={conversation}
                       currentUserId={user.id}
+                      onlineUsers={onlineUsers}
                       onSelect={() => setSelected(conversation.id)}
                     />
                   </div>
@@ -349,15 +458,15 @@ export default function Dashboard() {
                   <UserIcon className="size-8" />
                   <div className="flex items-center justify-around gap-30">
                     <div>
-                      <p className="text-lg">
-                        {
-                          contacts.find(
-                            (conversation) =>
-                              String(conversation.id) === String(selected),
-                          )?.participants[0]?.username
-                        }
+                      <p className="text-lg">{selectedParticipant?.username}</p>
+
+                      <p className="text-sm">
+                        {selectedParticipantStatus === undefined
+                          ? "Checking status..."
+                          : selectedParticipantStatus
+                            ? "Online"
+                            : "Offline"}
                       </p>
-                      <p className="text-sm">Online</p>
                     </div>
                     <button
                       className="p-2 rounded-2xl cursor-pointer hover:bg-mauve-500"

@@ -55,24 +55,24 @@ app.use(
 );
 app.use(express.json());
 
-app.use(
-  session({
-    store: new RedisStore({
-      client: redisClient,
-      prefix: "chat:sess:",
-    }),
-    name: "chat.sid",
-    secret: process.env.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      secure: false,
-      sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    },
+export const sessionMiddleware = session({
+  store: new RedisStore({
+    client: redisClient,
+    prefix: "chat:sess:",
   }),
-);
+  name: "chat.sid",
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  },
+});
+
+app.use(sessionMiddleware);
 
 app.use("/authentication", validateUser(pool));
 app.use("/users", handleUsers(pool));
