@@ -135,7 +135,7 @@ export default function Authentication() {
                     />
                   </label>
                 </div>
-                <Link to={"/resetpassword"}>Forgot Password?</Link>
+                <Link to={"/reset-password"}>Forgot Password?</Link>
                 <br />
                 <button className="w-100 font-mono cursor-pointer font-extrabold bg-blue-700 p-2 rounded-2xl my-4">
                   Login
@@ -201,7 +201,6 @@ export default function Authentication() {
                     />
                   </label>
                 </div>
-                <Link to={"/resetpassword"}>Forgot Password?</Link>
                 <br />
                 <button className="w-100 font-mono cursor-pointer font-extrabold bg-pink-400 p-2 rounded-2xl my-4 ">
                   Sign up

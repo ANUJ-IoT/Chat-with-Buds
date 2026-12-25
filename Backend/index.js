@@ -14,7 +14,7 @@ const app = express();
 
 app.set("trust proxy", 1);
 
-const redisClient = createClient({
+export const redisClient = createClient({
   url: process.env.REDIS_URL || "redis://localhost:6379",
 });
 
@@ -53,13 +53,15 @@ app.use(
     credentials: true,
   }),
 );
+
 app.use(express.json());
+export const sessionStore = new RedisStore({
+  client: redisClient,
+  prefix: "chat:sess:",
+});
 
 export const sessionMiddleware = session({
-  store: new RedisStore({
-    client: redisClient,
-    prefix: "chat:sess:",
-  }),
+  store: sessionStore,
   name: "chat.sid",
   secret: process.env.SESSION_SECRET,
   resave: false,
@@ -74,7 +76,7 @@ export const sessionMiddleware = session({
 
 app.use(sessionMiddleware);
 
-app.use("/authentication", validateUser(pool));
+app.use("/authentication", validateUser(pool, redisClient));
 app.use("/users", handleUsers(pool));
 app.use("/conversations", handleConversations(pool));
 app.use("/messages", handleMessages(pool));

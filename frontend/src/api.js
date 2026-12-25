@@ -83,3 +83,23 @@ export async function deleteChat(conversation_id) {
   });
   return data.json();
 }
+
+export async function resetPassword({ token, password }) {
+  const data = await fetch(`${Base}/authentication/reset-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, password }),
+  });
+
+  return await data.json();
+}
+
+export async function forgotPassword({ email }) {
+  const data = await fetch(`${Base}/authentication/forgot-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+
+  return await data.json();
+}

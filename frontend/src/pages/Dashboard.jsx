@@ -329,10 +329,16 @@ export default function Dashboard() {
           <div className="absolute bg-gray-800 text-white shadow-2xl shadow-teal-500 rounded-2xl top-15 left-6">
             <ol className="flex flex-col">
               <li className="hover:bg-gray-500 hover:text-black p-3 rounded-2xl cursor-pointer flex justify-between">
+                {/*
+                  // TODO: Implement the setting page for the user
+                */}
                 <p>Settings</p>
                 <Settings />
               </li>
               <li className="hover:bg-gray-500 hover:text-black p-3 rounded-2xl cursor-pointer flex justify-between items-center gap-3">
+                {/*
+                  // TODO:The theme should be changed from the top left to rigth bottom slidding way
+                */}
                 <p>Theme</p>
                 <div className="flex rounded-2xl gap-3">
                   <button className="cursor-pointer">

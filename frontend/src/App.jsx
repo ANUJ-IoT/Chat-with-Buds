@@ -12,7 +12,7 @@ export default function App() {
 
       <Routes>
         <Route path="/" element={<Authentication />} />
-        <Route path="/resetpassword" element={<ResetPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
