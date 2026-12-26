@@ -58,7 +58,7 @@ function ResetPassword() {
 };
 
   return (
-    <div className="w-full min-h-screen flex items-center justify-center bg-gray-100">
+    <div className="w-full min-h-screen flex items-center justify-center bg-gray-400">
   <div className="w-full max-w-md bg-white p-8 rounded-xl shadow-md">
     {!token ? (
       <>
