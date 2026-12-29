@@ -11,15 +11,8 @@ export default function validateUser(pool, redisClient) {
       MATCH: "chat:sess:*",
       COUNT: 100,
     })) {
-      const sessionData = await redisClient.get(key);
-
-      if (!sessionData) continue;
-
-      const session = JSON.parse(sessionData);
-
-      if (String(session.userId) === String(userId)) {
-        await redisClient.del(key);
-      }
+      console.log("Redis scan result:", key);
+      console.log("Result type:", typeof key);
     }
   }
 
@@ -191,7 +184,7 @@ export default function validateUser(pool, redisClient) {
         [result.rows[0].id, token, expiresAt],
       );
 
-      const resetLink = `https://chittochat.vercel.app/reset-password?token=${token}`;
+      const resetLink = `http://localhost:5173/reset-password?token=${token}`;
 
       await resend.emails.send({
         from: "ChittoChat <onboarding@resend.dev>",
@@ -282,6 +275,7 @@ export default function validateUser(pool, redisClient) {
         message: "Password reset successfully.",
       });
     } catch (error) {
+      console.log(error);
       return res.status(500).json({
         message: "Internal server error.",
       });
