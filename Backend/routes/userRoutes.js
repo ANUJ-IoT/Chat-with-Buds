@@ -7,12 +7,21 @@ export default function validateUser(pool, redisClient) {
   const router = express.Router();
 
   async function invalidateUserSessions(userId) {
-    for await (const key of redisClient.scanIterator({
+    for await (const keys of redisClient.scanIterator({
       MATCH: "chat:sess:*",
       COUNT: 100,
     })) {
-      console.log("Redis scan result:", key);
-      console.log("Result type:", typeof key);
+      for (const key of keys) {
+        const sessionData = await redisClient.get(key);
+
+        if (!sessionData) continue;
+
+        const session = JSON.parse(sessionData);
+
+        if (String(session.userId) === String(userId)) {
+          await redisClient.del(key);
+        }
+      }
     }
   }
 
@@ -275,7 +284,6 @@ export default function validateUser(pool, redisClient) {
         message: "Password reset successfully.",
       });
     } catch (error) {
-      console.log(error);
       return res.status(500).json({
         message: "Internal server error.",
       });
