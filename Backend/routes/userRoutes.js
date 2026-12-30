@@ -193,7 +193,7 @@ export default function validateUser(pool, redisClient) {
         [result.rows[0].id, token, expiresAt],
       );
 
-      const resetLink = `http://localhost:5173/reset-password?token=${token}`;
+      const resetLink = `https://chittochat.vercel.app/reset-password?token=${token}`;
 
       await resend.emails.send({
         from: "ChittoChat <onboarding@resend.dev>",
