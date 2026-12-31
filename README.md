@@ -6,8 +6,8 @@
 
 ### Login
 
-![Login](screenshots)
+![Login](screenshots/Login.png)
 
 ### Home
 
-![Home](screenshots)
+![Home](screenshots/Home.png)
