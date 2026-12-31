@@ -49,7 +49,7 @@ app.use(limiter);
 // test_connection();
 app.use(
   cors({
-    origin: ["http://localhost:5173", "https://chittochat.vercel.app"],
+    origin: ["http://localhost:5173", "https://pingtopal.vercel.app"],
     credentials: true,
   }),
 );
